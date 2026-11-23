@@ -68,18 +68,14 @@
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "EVALUATION_PROTOCOL.md",
-    "QUALITY_SPEC.md",
-    "RELEASE_NOTES_v4.5.md",
-    "RELEASE_NOTES_v4.6.md",
-    "RELEASE_NOTES_v4.7.md"
+    "QUALITY_SPEC.md"
   ],
   "optionalDependencies": {
     "playwright": "^1.55.0",
-    "axe-core": "^4.10.0"
-  },
-  "dependencies": {
+    "axe-core": "^4.10.0",
     "typescript": "^5.7.0"
   },
+  "dependencies": {},
   "devDependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

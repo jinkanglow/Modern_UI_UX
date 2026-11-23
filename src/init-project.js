@@ -31,7 +31,7 @@ export function initProject(target = '.', {ci = false, agent = false} = {}) {
   }
   if (agent) {
     const file = path.join(root, 'AGENTS.md');
-    const content = `# UI/UX project policy\n\nBefore changing UI behavior, read DESIGN.md, ai-ux-brief.json, interaction.json, tasks.json, and state-policy.json. Run \\`uiux quality . --brief ai-ux-brief.json\\` before claiming quality, and run the declared browser assurance contract for runtime claims. Report NOT_VERIFIED instead of guessing.\n`;
+    const content = `# UI/UX project policy\n\nBefore changing UI behavior, read DESIGN.md, ai-ux-brief.json, interaction.json, tasks.json, and state-policy.json. Run \`uiux quality . --brief ai-ux-brief.json\` before claiming quality, and run the declared browser assurance contract for runtime claims. Report NOT_VERIFIED instead of guessing.\n`;
     if (fs.existsSync(file)) skipped.push('AGENTS.md'); else { fs.writeFileSync(file, content); created.push('AGENTS.md'); }
   }
   if (ci) {
