@@ -1,12 +1,19 @@
 {
   "schema_version": "0.8",
   "id": "async-save-contract",
-  "target": "http://127.0.0.1:3000/network.html",
+  "target": "network.html",
   "timeout_ms": 4000,
   "scenarios": [
     {
       "id": "successful-save-no-duplicate",
       "steps": [
+        {
+          "action": "fill",
+          "selector": "#name",
+          "state": "idle",
+          "value": "Test User",
+          "expect": [{"check": "value", "selector": "#name", "equals": "Test User"}]
+        },
         {
           "action": "double_click",
           "selector": "#save",
@@ -44,6 +51,13 @@
       "id": "server-error-recovery",
       "steps": [
         {
+          "action": "fill",
+          "selector": "#name",
+          "state": "idle",
+          "value": "Test User",
+          "expect": [{"check": "value", "selector": "#name", "equals": "Test User"}]
+        },
+        {
           "action": "click",
           "selector": "#save",
           "state": "error",
@@ -78,6 +92,13 @@
     {
       "id": "network-failure-recovery",
       "steps": [
+        {
+          "action": "fill",
+          "selector": "#name",
+          "state": "idle",
+          "value": "Test User",
+          "expect": [{"check": "value", "selector": "#name", "equals": "Test User"}]
+        },
         {
           "action": "click",
           "selector": "#save",

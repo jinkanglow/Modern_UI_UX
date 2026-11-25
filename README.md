@@ -81,11 +81,11 @@ uiux init . --agent --ci
 ```
 
 The initializer detects the framework and package manager, creates missing
-contracts with `UNSPECIFIED` placeholders, and never invents business goals.
+contracts with empty fields, and never invents business goals.
 `--agent` creates a project-local `AGENTS.md`; `--ci` creates a GitHub Actions
 quality job. Neither option edits global agent configuration.
 
-Replace the placeholders, then run the static/project gate:
+Fill in the generated fields, then run the static/project gate:
 
 ```bash
 uiux audit . --format markdown

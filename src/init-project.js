@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const files = {
-  'DESIGN.md': `# Project UI/UX intent\n\nStatus: UNSPECIFIED\n\n- Primary user/role: UNSPECIFIED\n- User goal: UNSPECIFIED\n- Primary scenario: UNSPECIFIED\n- Non-goals: UNSPECIFIED\n- Information priority: UNSPECIFIED\n- Forbidden patterns: UNSPECIFIED\n\nDo not claim this project follows a design standard until these fields are replaced and reviewed.\n`,
+  'DESIGN.md': `# Project UI/UX intent\n\nStatus:\n\n- Primary user/role:\n- User goal:\n- Primary scenario:\n- Non-goals:\n- Information priority:\n- Forbidden patterns:\n\nDo not claim this project follows a design standard until these fields are filled in and reviewed.\n`,
   'uiux.config.json': JSON.stringify({schema_version: '1.0', policy_version: '1.0', audit: {fail_on: 'error', exclude: ['node_modules', '.git', 'dist', 'build', 'coverage'], max_file_bytes: 1048576}, enforcement: {required: ['design', 'brief', 'interaction', 'tasks', 'state_policy'], fail_closed: true, evidence_dir: 'artifacts/uiux'}}, null, 2) + '\n',
-  'ai-ux-brief.json': JSON.stringify({schema_version: '1.0', primary_actor: 'UNSPECIFIED', user_goal: 'UNSPECIFIED', primary_scenario: 'UNSPECIFIED', completion_condition: 'UNSPECIFIED', ai_policy: {operation_class: 'suggest', may_suggest: false, may_execute: false, must_show: ['UNSPECIFIED'], must_support: ['UNSPECIFIED']}, verification: {required_states: ['idle', 'result', 'error']}}, null, 2) + '\n',
-  'interaction.json': JSON.stringify({schema_version: '0.8', id: 'project-primary-flow', target: 'UNSPECIFIED', scenarios: [{id: 'primary-flow', steps: [{action: 'wait', ms: 0, state: 'unknown', expect: [{check: 'visible', selector: '[data-ux-state]'}]}]}]}, null, 2) + '\n',
-  'tasks.json': JSON.stringify({schema_version: '1.0', tasks: [{id: 'primary-task', goal: 'UNSPECIFIED', required_scenarios: ['primary-flow'], completion: 'UNSPECIFIED'}]}, null, 2) + '\n',
+  'ai-ux-brief.json': JSON.stringify({schema_version: '1.0', primary_actor: '', user_goal: '', primary_scenario: '', completion_condition: '', ai_policy: {operation_class: 'suggest', may_suggest: false, may_execute: false, must_show: [], must_support: []}, verification: {required_states: ['idle', 'result', 'error']}}, null, 2) + '\n',
+  'interaction.json': JSON.stringify({schema_version: '0.8', id: 'project-primary-flow', target: '', scenarios: [{id: 'primary-flow', steps: [{action: 'wait', ms: 0, state: 'unknown', expect: [{check: 'visible', selector: '[data-ux-state]'}]}]}]}, null, 2) + '\n',
+  'tasks.json': JSON.stringify({schema_version: '1.0', tasks: [{id: 'primary-task', goal: '', required_scenarios: ['primary-flow'], completion: ''}]}, null, 2) + '\n',
   'state-policy.json': JSON.stringify({schema_version: '1.0', states: ['idle', 'loading', 'result', 'error'], transitions: [], required_evidence: {state_attribute: 'data-ux-state'}}, null, 2) + '\n'
 };
 
@@ -39,5 +39,5 @@ export function initProject(target = '.', {ci = false, agent = false} = {}) {
     const content = `name: UIUX\non: [push, pull_request]\njobs:\n  quality:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n      - run: npm ci\n      - run: node src/cli.js quality . --brief ai-ux-brief.json --task form,feedback,recovery --format markdown\n`;
     if (fs.existsSync(workflow)) skipped.push('.github/workflows/uiux.yml'); else { fs.mkdirSync(path.dirname(workflow), {recursive: true}); fs.writeFileSync(workflow, content); created.push('.github/workflows/uiux.yml'); }
   }
-  return {schema_version: '1.0', status: created.length ? 'INITIALIZED' : 'ALREADY_INITIALIZED', root, detected: detect(root), created, skipped, limitations: ['Templates contain UNSPECIFIED values and do not infer product requirements.', 'CI workflow assumes this CLI is available in the checked-out project.']};
+  return {schema_version: '1.0', status: created.length ? 'INITIALIZED' : 'ALREADY_INITIALIZED', root, detected: detect(root), created, skipped, limitations: ['Generated templates have empty fields that must be filled in before use.', 'CI workflow assumes this CLI is available in the checked-out project.']};
 }

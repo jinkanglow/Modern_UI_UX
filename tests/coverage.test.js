@@ -11,8 +11,8 @@ const contract=readContract('examples/interaction/network-contract.json');
 test('coverage counts declared scenarios, steps, assertions and failure modes',()=>{
  const c=contractCoverage(contract);
  assert.equal(c.counts.scenarios,3);
- assert.equal(c.counts.steps,3);
- assert.equal(c.counts.assertions,8);
+ assert.equal(c.counts.steps,6);
+ assert.equal(c.counts.assertions,11);
  assert.equal(c.actions.double_click,1);
  assert.equal(c.checks.request_count,2);
  assert.equal(c.network_failure_modes.http_error,1);
@@ -22,7 +22,7 @@ test('coverage counts declared scenarios, steps, assertions and failure modes',(
 });
 test('coverage reports missing categories as not declared, not failures',()=>{
  const c=contractCoverage(contract);
- assert.ok(c.not_declared.actions.includes('fill'));
+ assert.ok(c.not_declared.actions.includes('press'));
  assert.equal(c.mode,'contract-coverage');
  assert.equal('status' in c,false);
 });
