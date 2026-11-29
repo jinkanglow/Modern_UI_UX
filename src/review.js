@@ -42,6 +42,7 @@ export function compareReviews({dataset,id,reviewers}){
 }
 /** A third reviewer must explicitly decide every disputed annotation, even when there are none. */
 export function adjudicate({dataset,id,reviewers,adjudicator,file}){
+ if(!Array.isArray(reviewers))throw Error('reviewers must be an array');
  if(!reviewerPattern.test(adjudicator??'')||reviewers.includes(adjudicator))throw Error('Adjudicator must be distinct from reviewers');
  const comparison=compareReviews({dataset,id,reviewers}),input=load(file);
  if(!Array.isArray(input.accepted_disagreements)||new Set(input.accepted_disagreements).size!==input.accepted_disagreements.length||input.accepted_disagreements.some(k=>!comparison.disagreements.includes(k)))throw Error('Invalid adjudication decisions');

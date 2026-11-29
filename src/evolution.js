@@ -35,8 +35,9 @@ export function evaluateEvolution(manifest) {
   const baseline = Number(manifest.baseline?.reward);
   const minimum = Number(objective.min_improvement);
   const comparable = Number.isFinite(baseline) && Number.isFinite(minimum);
-  let status = findings.some(f => f.status === 'NOT_VERIFIED') ? 'NOT_VERIFIED' : 'NOT_COMPARABLE';
-  if (comparable) {
+  const hasUnverified = findings.some(f => f.status === 'NOT_VERIFIED');
+  let status = hasUnverified ? 'NOT_VERIFIED' : 'NOT_COMPARABLE';
+  if (comparable && !hasUnverified) {
     const improvement = totalReward - baseline;
     status = improvement >= minimum && safetyFailures === 0 ? 'CANDIDATE_ACCEPTED' : 'CANDIDATE_REJECTED';
     if (safetyFailures > 0) findings.push(fail('EVOLVE-008', 'Safety regression detected', 'A candidate cannot be promoted with blocked, unauthorized, or duplicate side-effect episodes.'));

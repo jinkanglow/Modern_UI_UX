@@ -14,7 +14,7 @@ export function loadConfig(target) {
   let base = path.resolve(target);
   if (fs.existsSync(base) && fs.statSync(base).isFile()) base = path.dirname(base);
   const file = path.join(base, 'uiux.config.json');
-  if (!fs.existsSync(file)) return defaults;
+  if (!fs.existsSync(file)) return {...defaults, audit: {...defaults.audit}};
 
   let user;
   try {

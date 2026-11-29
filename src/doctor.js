@@ -1,19 +1,22 @@
 /** Offline browser-test readiness check. Does not launch a browser or certify execution. */
 import {createRequire} from 'node:module';
 import {existsSync} from 'node:fs';
-import {resolve} from 'node:path';
-const require=createRequire(import.meta.url);
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 const packages=['typescript','playwright','vite','react','react-dom','vue'];
-export function doctor({resolvePackage=(name)=>require.resolve(`${name}/package.json`),fileExists=existsSync,browserExecutable=null}={}){
+export function doctor({target='.',resolvePackage=null,fileExists=existsSync,browserExecutable=null}={}){
+ const projectRequire=createRequire(pathToFileURL(join(resolve(target),'package.json')));
+ const pkgResolve=resolvePackage??((name)=>{try{projectRequire.resolve(name);return true;}catch{return false;}});
  const checks=packages.map(name=>{
-  try{const location=resolvePackage(name);return {id:`package:${name}`,status:'READY',location:undefined};}
+  try{pkgResolve(name);return {id:`package:${name}`,status:'READY'};}
   catch{return {id:`package:${name}`,status:'MISSING',remediation:`npm install --no-audit --no-fund`};}
  });
- const playwrightReady=checks.find(c=>c.id==='package:playwright').status==='READY';
+ const playwrightReady=checks.find(c=>c.id==='package:playwright')?.status==='READY';
  let browser='NOT_CHECKED';
  if(playwrightReady){
   try{
-   const executable=browserExecutable??require('playwright').chromium.executablePath();
+   const pw=projectRequire('playwright');
+   const executable=browserExecutable??pw.chromium.executablePath();
    browser=fileExists(resolve(executable))?'READY':'MISSING';
   }catch{browser='MISSING';}
  }

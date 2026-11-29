@@ -22,14 +22,19 @@ export function verifyProvenance(dataset,checkout){
   if(!hex.test(p.revision??'')||!validPath(p.source_path)||typeof c.file!=='string'||!validPath(c.file)||!/^https:\/\/[^\s]+$/.test(p.repository??''))throw Error(`Invalid provenance metadata for ${c.id}`);
   const snapshot=path.resolve(base,c.file);
   if(!snapshot.startsWith(base+path.sep))throw Error('Snapshot escapes dataset');
-  const stat=fs.lstatSync(snapshot);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>1024*1024)throw Error('Invalid snapshot file');
+  const realSnapshot=fs.realpathSync(snapshot);
+  if(!realSnapshot.startsWith(base+path.sep))throw Error('Snapshot symlink escapes dataset');
+  const stat=fs.lstatSync(realSnapshot);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>1024*1024)throw Error('Invalid snapshot file');
   const actual=digest(fs.readFileSync(snapshot));
   if(actual!==c.sha256){results.push({id:c.id,status:'MISMATCH',reason:'SNAPSHOT_HASH_MISMATCH'});continue;}
   const commit=git(repo,['rev-parse','--verify',`${p.revision}^{commit}`]);
   if(commit.error||commit.status!==0){results.push({id:c.id,status:'UNVERIFIED',reason:'COMMIT_NOT_AVAILABLE'});continue;}
   const resolved=commit.stdout.toString().trim();
   const obj=git(repo,['show',`${resolved}:${p.source_path}`]);
-  if(obj.error||obj.status!==0){results.push({id:c.id,status:'MISMATCH',reason:'SOURCE_PATH_NOT_FOUND'});continue;}
+  if(obj.error||obj.status!==0){
+   const reason=obj.error?.code==='ENOBUFS'?'BUFFER_OVERFLOW':obj.error?.code==='ETIMEDOUT'?'TIMEOUT':'SOURCE_PATH_NOT_FOUND';
+   results.push({id:c.id,status:'MISMATCH',reason});continue;
+  }
   results.push({id:c.id,status:digest(obj.stdout)===actual?'VERIFIED':'MISMATCH',reason:digest(obj.stdout)===actual?'PINNED_GIT_BLOB_MATCH':'GIT_BLOB_MISMATCH',commit:resolved});
  }
  const counts={total:results.length,verified:results.filter(x=>x.status==='VERIFIED').length,mismatch:results.filter(x=>x.status==='MISMATCH').length,unverified:results.filter(x=>x.status==='UNVERIFIED').length};

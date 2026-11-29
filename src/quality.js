@@ -78,10 +78,11 @@ export function qualityAudit(target = '.', {task = null, brief = null} = {}) {
       title: 'No task or interaction contract found',
       detail: 'Declare at least one user task and its observable completion checks before claiming UX success.'});
   }
-  if (staticReport.counts.error > 0) {
+  const confirmedErrors = staticReport.findings.filter(f => f.status === 'FAIL' && f.severity === 'error' && f.confidence === 'confirmed').length;
+  if (confirmedErrors > 0) {
     findings.push({id: 'DECISION-003', status: 'BLOCK', severity: 'error',
       title: 'Confirmed source-level blockers exist',
-      detail: `${staticReport.counts.error} error-level finding(s) require remediation or an explicit exception.`});
+      detail: `${confirmedErrors} confirmed error-level finding(s) require remediation or an explicit exception.`});
   }
   if (staticReport.counts.unverified > 0) {
     findings.push({id: 'DECISION-004', status: 'NOT_VERIFIED', severity: 'warning',

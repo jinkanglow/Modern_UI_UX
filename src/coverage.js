@@ -15,9 +15,10 @@ export function contractCoverage(contract){
   for(const step of scenario.steps){steps++;actions[step.action]++;if(step.state){states[step.state]=(states[step.state]??0)+1;if(!sc.states.includes(step.state))sc.states.push(step.state);}
    for(const a of step.expect){assertions++;sc.assertions++;checks[a.check]++;}
   }
-  for(const route of scenario.routes??contract.routes??[]){const m=mode(route);if(m){failureModes[m]++;if(!sc.network_modes.includes(m))sc.network_modes.push(m);}}
+  for(const route of scenario.routes??[]){const m=mode(route);if(m){failureModes[m]++;if(!sc.network_modes.includes(m))sc.network_modes.push(m);}}
   scenarios.push(sc);
  }
+ for(const route of contract.routes??[]){const m=mode(route);if(m)failureModes[m]++;}
  const absent={actions:Object.keys(actions).filter(x=>!actions[x]),checks:Object.keys(checks).filter(x=>!checks[x]),failure_modes:Object.keys(failureModes).filter(x=>!failureModes[x])};
  return {schema_version:'2.0',mode:'contract-coverage',contract_id:contract.id,counts:{scenarios:scenarios.length,steps,assertions},actions,checks,states,network_failure_modes:failureModes,scenarios,not_declared:absent,limitations:['Counts only what the contract declares; no browser or application was executed.','Missing categories are not necessarily defects: relevance depends on the product and user tasks.','A declared assertion is not a passing assertion. Runtime verification is required.']};
 }

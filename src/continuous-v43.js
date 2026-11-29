@@ -31,10 +31,11 @@ export function auditObservedCausality(policy,contract,report){
     }
    }
    if(active.size)issues.push({code:'UNRESOLVED_REQUEST',status:'NOT_VERIFIED'});
-   const pending=events.find(e=>e.state==='pending');
    const terminal=events.find(e=>e.state==='success'||e.state==='error');
    const matched=requests.filter(e=>e.kind==='request'&&e.matched===true);
-   if(spec.network_url&&matched.length===1){
+   if(spec.network_url&&matched.length===0)issues.push({code:'NO_MATCHING_REQUEST',status:'NOT_VERIFIED'});
+   else if(spec.network_url&&matched.length>1)issues.push({code:'AMBIGUOUS_MATCHING_REQUEST',status:'NOT_VERIFIED'});
+   else if(spec.network_url&&matched.length===1){
     const request=matched[0];const outcome=requests.find(e=>e.id===request.id&&e.kind!=='request');
     // Browser DOM and Node network clocks are not synchronized: do not compare timestamps across domains.
     if(terminal?.state==='success'&&outcome?.kind==='failed')issues.push({code:'SUCCESS_AFTER_NETWORK_FAILURE',status:'FAIL'});

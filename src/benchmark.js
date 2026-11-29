@@ -11,6 +11,7 @@ export function benchmark(manifestPath){
     if(!item||typeof item.file!=='string'||!Array.isArray(item.expected)||item.expected.some(x=>typeof x!=='string'))throw Error('Invalid benchmark case');
     const file=path.resolve(base,item.file);
     if(!file.startsWith(base+path.sep))throw Error('Benchmark case must be inside manifest directory');
+    // JS-004 is excluded: it fires on intentional dynamic patterns used as fixtures for other rules.
     const actual=[...new Set(audit(file).findings.map(x=>x.rule_id).filter(x=>x.startsWith('JS-')&&x!=='JS-004'))];
     const expected=[...new Set(item.expected)];
     const truePositives=actual.filter(x=>expected.includes(x));

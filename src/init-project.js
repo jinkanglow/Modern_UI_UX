@@ -15,7 +15,7 @@ function detect(root) {
   if (!fs.existsSync(packageFile)) return {framework: 'unknown', package_manager: 'unknown'};
   const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
   const deps = {...pkg.dependencies, ...pkg.devDependencies};
-  const framework = deps.react ? 'react' : deps.vue ? 'vue' : deps.svelte ? 'svelte' : deps.next ? 'next' : 'unknown';
+  const framework = deps.next ? 'next' : deps.react ? 'react' : deps.vue ? 'vue' : deps.svelte ? 'svelte' : 'unknown';
   const manager = fs.existsSync(path.join(root, 'pnpm-lock.yaml')) ? 'pnpm' : fs.existsSync(path.join(root, 'yarn.lock')) ? 'yarn' : fs.existsSync(path.join(root, 'package-lock.json')) ? 'npm' : 'unknown';
   return {framework, package_manager: manager, scripts: Object.keys(pkg.scripts ?? {})};
 }

@@ -4,8 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 const sha256=value=>createHash('sha256').update(value).digest('hex');
 const hash=/^[a-f0-9]{64}$/;
-const keys=['react','vue'];
-export function verifyCiBundle(receipts,{expectedRevision=null,expectedRunId=null}={}){
+const DEFAULT_FRAMEWORKS=['react','vue'];
+export function verifyCiBundle(receipts,{expectedRevision=null,expectedRunId=null,frameworks=DEFAULT_FRAMEWORKS}={}){
+ if(!Array.isArray(frameworks)||!frameworks.length||frameworks.some(f=>typeof f!=='string'))throw Error('frameworks must be a non-empty array of strings');
+ const keys=frameworks;
  const errors=[];
  if(!receipts||typeof receipts!=='object'||Array.isArray(receipts))throw Error('Expected receipt map');
  const entries={};
@@ -21,7 +23,7 @@ export function verifyCiBundle(receipts,{expectedRevision=null,expectedRunId=nul
   if(typeof r.contract_id!=='string'||!r.contract_id||typeof r.manifest_id!=='string'||!r.manifest_id)fail('INVALID_IDS');
   if(expectedRevision!==null&&r.revision!==expectedRevision)fail('REVISION_MISMATCH');
   if(expectedRunId!==null&&r.run_id!==String(expectedRunId))fail('RUN_ID_MISMATCH');
-  entries[framework]={contract_id:r.contract_id,manifest_id:r.manifest_id,contract_sha256:r.contract_sha256,assurance_sha256:r.assurance_sha256,verified_tasks:r.task_counts?.verified??null,receipt_sha256:sha256(JSON.stringify(r))};
+  entries[framework]={contract_id:r.contract_id,manifest_id:r.manifest_id,contract_sha256:r.contract_sha256,assurance_sha256:r.assurance_sha256,verified_tasks:r.task_counts?.verified??null,receipt_sha256:r._raw_sha256??sha256(JSON.stringify(r))};
  }
  if(entries.react&&entries.vue){
   for(const key of ['contract_id','manifest_id','contract_sha256'])if(entries.react[key]!==entries.vue[key])errors.push(`CROSS_FRAMEWORK_${key.toUpperCase()}_MISMATCH`);
@@ -30,10 +32,17 @@ export function verifyCiBundle(receipts,{expectedRevision=null,expectedRunId=nul
  return {schema_version:'3.1',kind:'CI_BUNDLE_VERIFICATION',status:errors.length?'BLOCK':'CONTRACT_PASS',attestation:'NOT_ATTESTED',frameworks:entries,errors:[...new Set(errors)].sort(),warning:'Receipt hashes check bytes and consistency only. No independent runner identity or browser authenticity is established.'};
 }
 export function verifyCiBundleDirectory(directory,options={}){
+ const keys=(options.frameworks??DEFAULT_FRAMEWORKS);
  const receipts={};
  for(const framework of keys){
   const file=path.join(directory,`${framework}.json`);
-  try{if(!fs.lstatSync(file).isFile()||fs.lstatSync(file).isSymbolicLink())throw Error('Not a regular receipt');receipts[framework]=JSON.parse(fs.readFileSync(file,'utf8'));}
+  try{
+   if(!fs.lstatSync(file).isFile()||fs.lstatSync(file).isSymbolicLink())throw Error('Not a regular receipt');
+   const raw=fs.readFileSync(file);
+   const parsed=JSON.parse(raw.toString('utf8'));
+   parsed._raw_sha256=sha256(raw);
+   receipts[framework]=parsed;
+  }
   catch{receipts[framework]=null;}
  }
  return verifyCiBundle(receipts,options);

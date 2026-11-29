@@ -6,8 +6,9 @@ const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 const token = /^[a-zA-Z0-9_-]{2,80}$/;
 const kinds = new Set(['screenshot','trace','dom-snapshot','manual-note','runtime-report']);
 const safeRelative = (root, relative) => {
-  if (typeof relative !== 'string' || !relative || path.isAbsolute(relative) || relative.includes('\\')) throw Error('Invalid relative path');
-  const resolved = path.resolve(root, relative);
+  if (typeof relative !== 'string' || !relative || path.isAbsolute(relative)) throw Error('Invalid relative path');
+  const normalized = relative.replaceAll('\\', '/');
+  const resolved = path.resolve(root, normalized);
   if (!resolved.startsWith(path.resolve(root) + path.sep)) throw Error('Path escapes dataset');
   const parts = path.relative(root, resolved).split(path.sep);
   let at = path.resolve(root);

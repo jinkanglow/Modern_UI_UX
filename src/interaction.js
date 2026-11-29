@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const allowedActions=new Set(['click','fill','press','wait','double_click','assert_only']);
 const allowedChecks=new Set(['visible','hidden','enabled','disabled','text','value','count','request_count']);
 const allowedStates=new Set(['idle','validating','pending','success','error','unknown']);
-const allowedTransitions={idle:new Set(['validating','pending','success','error']),validating:new Set(['pending','error','idle']),pending:new Set(['success','error','unknown']),success:new Set(['idle']),error:new Set(['idle','validating','pending']),unknown:new Set(['idle','pending','success','error'])};
+const allowedTransitions={idle:new Set(['validating','pending','error']),validating:new Set(['pending','error','idle']),pending:new Set(['success','error','unknown']),success:new Set(['idle']),error:new Set(['idle','validating','pending']),unknown:new Set(['idle','pending','error'])};
 const MAX_STEPS=100,MAX_TIMEOUT=30000;
 const MAX_EVIDENCE_BYTES=50*1024*1024;
 /** Evidence manifest deliberately excludes browser URL, cookies, DOM text and user inputs. */

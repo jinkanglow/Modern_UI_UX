@@ -6,7 +6,7 @@ const SHA256=/^[a-f0-9]{64}$/i;
 const TECH=new Set(['html','react','vue','svelte','angular','other']);
 export function sha256(file){return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');}
 export function validateProvenance(manifest,item,file,seenCases){
- if(manifest.schema_version!=='1.2')return null;
+ if(manifest.schema_version!=='1.2')return {error:'unsupported_schema_version',schema_version:manifest.schema_version};
  if(typeof item.id!=='string'||!/^[-a-zA-Z0-9_]{1,80}$/.test(item.id)||seenCases.has(item.id))throw Error('Each v1.2 case requires a unique stable id');
  seenCases.add(item.id);
  if(!TECH.has(item.technology))throw Error(`Invalid technology for ${item.id}`);
@@ -30,5 +30,7 @@ export function compareEvaluation(current,baseline){
  const removed=[...baselineCases.keys()].filter(k=>!currentCases.has(k));
  const changed=[...currentCases.keys()].filter(k=>{if(!baselineCases.has(k))return false;const a=currentCases.get(k),b=baselineCases.get(k);return (a.sha256&&b.sha256&&a.sha256!==b.sha256)||(a.annotation_sha256&&b.annotation_sha256&&a.annotation_sha256!==b.annotation_sha256)||(a.review_method&&b.review_method&&a.review_method!==b.review_method);});
  const delta={};for(const k of ['tp','fp','fn','uncertain_matched','unexpected_unverified'])delta[k]=(current.counts[k]??0)-(baseline.counts[k]??0);
- return {comparable:added.length===0&&removed.length===0&&changed.length===0&&current.schema_version===baseline.schema_version,added,removed,changed,delta,precision_delta:current.precision===null||baseline.precision===null?null:current.precision-baseline.precision,recall_delta:current.recall===null||baseline.recall===null?null:current.recall-baseline.recall,warning:'Deltas are not an accuracy improvement claim unless the dataset, annotations, and evaluation protocol are unchanged.'};
+ const metadataChanged=current.guideline_version!==baseline.guideline_version||current.technology!==baseline.technology||current.origin!==baseline.origin;
+ const perRuleDelta=current.per_rule&&baseline.per_rule?Object.fromEntries(Object.keys({...current.per_rule,...baseline.per_rule}).map(id=>[id,{tp_delta:(current.per_rule[id]?.tp??0)-(baseline.per_rule[id]?.tp??0),fp_delta:(current.per_rule[id]?.fp??0)-(baseline.per_rule[id]?.fp??0),fn_delta:(current.per_rule[id]?.fn??0)-(baseline.per_rule[id]?.fn??0)}])):null;
+ return {comparable:added.length===0&&removed.length===0&&changed.length===0&&current.schema_version===baseline.schema_version&&!metadataChanged,added,removed,changed,delta,per_rule_delta:perRuleDelta,precision_delta:current.precision===null||baseline.precision===null?null:current.precision-baseline.precision,recall_delta:current.recall===null||baseline.recall===null?null:current.recall-baseline.recall,warning:'Deltas are not an accuracy improvement claim unless the dataset, annotations, and evaluation protocol are unchanged.'};
 }

@@ -7,7 +7,7 @@
       "file": "broken.html",
       "technology": "html",
       "origin": "synthetic",
-      "sha256": "4b3a5f89ea71b2451bbc8828a3fe8035f1bc0c2d5fd65ea6b321fb9918ba5b9c",
+      "sha256": "7260fb9bdd85d983c1e8d2a8dd174f5f3320fbd312875423fdfa838ea6b03319",
       "review": {
         "method": "single",
         "reviewers": [
@@ -33,7 +33,7 @@
       "file": "valid.html",
       "technology": "html",
       "origin": "synthetic",
-      "sha256": "a5cf007a922e0c5cdf18c479b2b81f5f696865cc7094548ff9adc1595ad94799",
+      "sha256": "08fd5c492b50669e9b7da643f5c50de380e2eee9c3a49e6c8634a6bfc77173a6",
       "review": {
         "method": "single",
         "reviewers": [
@@ -48,7 +48,7 @@
       "file": "uncertain.html",
       "technology": "html",
       "origin": "synthetic",
-      "sha256": "5240d2ed205b8e73697395f290580848b1375a974238e2aa23e4d982212ba4f9",
+      "sha256": "150b39cefdea9e80fc4ae55d7398c5d755110e2b8b4f07cafdba2088eaa822ac",
       "review": {
         "method": "single",
         "reviewers": [
