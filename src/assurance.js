@@ -2,6 +2,7 @@
 import {contractFingerprint,validateContract,verifyEvidenceManifest,verifyInteraction,playwrightAdapter,evidenceManifest} from './interaction.js';
 import {taskCoverage,validateTaskManifest} from './tasks.js';
 import {validateInteractionReportIntegrity} from './report-integrity.js';
+import {ENGINE_VERSION} from './version.js';
 
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 export function assuranceReport({contract,tasks,interaction=null,manifest=null,evidenceDir=null,executionSource='supplied-report'}){
@@ -30,7 +31,7 @@ export function assuranceReport({contract,tasks,interaction=null,manifest=null,e
  const evidenceInvalid=evidence.status==='INVALID';
  const gate=infrastructureFailure?'INFRA_ERROR':evidenceInvalid||hasFailures?'BLOCK':incomplete?'INCOMPLETE':'CONTRACT_PASS';
  return {
-  schema_version:'2.9',engine_version:'2.9.0',contract_id:contract.id,contract_sha256:contractFingerprint(contract),
+  schema_version:'2.9',engine_version:ENGINE_VERSION,contract_id:contract.id,contract_sha256:contractFingerprint(contract),
   manifest_id:tasks.id,execution:{status:interaction===null?'NOT_EXECUTED':executionSource==='in-process'?'IN_PROCESS_OBSERVED_NOT_ATTESTED':'REPORT_SUPPLIED_UNAUTHENTICATED',scenarios_declared:contract.scenarios.length,scenarios_reported:interaction?.scenarios.length??0},
   tasks:taskResults,counts:taskReport.counts,evidence_integrity:evidence,
   gate:{status:gate,blocks_ci:gate!=='CONTRACT_PASS',reasons:[...(infrastructureFailure?['Browser navigation failed; application assertions were not verified']:[]),...(!infrastructureFailure&&hasFailures?['Failed task or browser scenario']:[]),...(incomplete?['Missing task or execution evidence']:[]),...(evidenceInvalid?['Evidence integrity mismatch']:[])]},
@@ -62,7 +63,7 @@ export async function executeAssuranceSafely(options){
   // Contract errors are caller input errors, not infrastructure failures.
   if(/^Invalid (contract|tasks):/.test(String(error?.message??'')))throw error;
   const category=/playwright|browser|chromium|firefox|webkit|executable|install/i.test(String(error?.message??''))?'BROWSER_UNAVAILABLE':'RUNNER_FAILURE';
-  return {assurance:{schema_version:'2.9',engine_version:'2.9.0',
+  return {assurance:{schema_version:'2.9',engine_version:ENGINE_VERSION,
    execution:{status:'NOT_EXECUTED',category,provenance:'NOT_ATTESTED'},
    gate:{status:'INFRA_ERROR',blocks_ci:true,reasons:['Browser runner could not complete; no UX verdict is available']},
    limitations:['Raw exception details are intentionally excluded; inspect trusted runner logs locally.','This result does not prove a UX defect or browser execution provenance.']},

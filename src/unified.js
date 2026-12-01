@@ -1,11 +1,12 @@
 /** Combines evidence without conflating source findings with browser observations. */
+import {ENGINE_VERSION} from './version.js';
 export function unifiedReport(staticReport, interactionReport) {
   const staticConfirmed = staticReport.findings.filter(f => f.status === 'FAIL');
   const staticErrors = staticConfirmed.filter(f => f.severity === 'error');
   const interactionFailures = interactionReport.findings.filter(f => f.status === 'FAIL');
   return {
     schema_version: '1.0',
-    engine_version: '1.3.0',
+    engine_version: ENGINE_VERSION,
     mode: 'unified',
     static: staticReport,
     interaction: interactionReport,

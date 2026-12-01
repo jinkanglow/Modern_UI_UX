@@ -20,7 +20,7 @@ export function loadConfig(target) {
   try {
     user = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (e) {
-    throw new Error(`Invalid uiux.config.json: ${e.message}`);
+    throw new Error(`Invalid uiux.config.json: ${e.message}`, { cause: e });
   }
 
   if (!user || typeof user !== 'object' || !user.audit || typeof user.audit !== 'object')

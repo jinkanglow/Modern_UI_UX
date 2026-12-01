@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {ENGINE_VERSION} from './version.js';
 
 const allowedActions=new Set(['click','fill','press','wait','double_click','assert_only']);
 const allowedChecks=new Set(['visible','hidden','enabled','disabled','text','value','count','request_count']);
@@ -137,7 +138,7 @@ export async function verifyInteraction(contract,adapter,{timeout_ms,evidence_di
    if(evidence_dir&&typeof adapter.finishScenario==='function'){try{const a=await adapter.finishScenario(evidence_dir,scenario.id,{save:trace_on_success||blocked||steps.some(x=>x.status==='FAIL')});if(a)artifacts.push(a);}catch(e){artifacts.push({scenario:scenario.id,type:'trace',status:'UNVERIFIED',reason:String(e.message??e)});}}
   }
  }finally{await adapter.close();}
- return {schema_version:contract.schema_version,engine_version:'2.2.0',contract_sha256:contractFingerprint(contract),mode:'interaction',target:contract.target,contract_id:contract.id,scenarios,findings,artifacts,counts:{scenarios:scenarios.length,passed:scenarios.filter(s=>s.status==='PASS').length,failed:scenarios.filter(s=>s.status==='FAIL').length},limitations:['Only explicitly declared scenarios and assertions were exercised.','PASS is not proof of overall UX quality, accessibility compliance, or untested recovery behavior.','State names describe contract expectations; actual application state is observed only through explicit DOM assertions.','Request counts are scoped to each scenario; network mocks are controlled test inputs, not real outage proof.','Network stubs are deterministic test doubles, not evidence of actual production backend behavior.','DOM observations contain only tag names and match counts; source mappings are never inferred from selectors.','Screenshots and traces may contain personal data. Evidence is opt-in; successful traces are discarded by default.']};
+ return {schema_version:contract.schema_version,engine_version:ENGINE_VERSION,contract_sha256:contractFingerprint(contract),mode:'interaction',target:contract.target,contract_id:contract.id,scenarios,findings,artifacts,counts:{scenarios:scenarios.length,passed:scenarios.filter(s=>s.status==='PASS').length,failed:scenarios.filter(s=>s.status==='FAIL').length},limitations:['Only explicitly declared scenarios and assertions were exercised.','PASS is not proof of overall UX quality, accessibility compliance, or untested recovery behavior.','State names describe contract expectations; actual application state is observed only through explicit DOM assertions.','Request counts are scoped to each scenario; network mocks are controlled test inputs, not real outage proof.','Network stubs are deterministic test doubles, not evidence of actual production backend behavior.','DOM observations contain only tag names and match counts; source mappings are never inferred from selectors.','Screenshots and traces may contain personal data. Evidence is opt-in; successful traces are discarded by default.']};
 }
 /** Observation metadata is structural only: no DOM text, input values, HTML or page URLs. */
 async function observeSafely(adapter,entry,selector){

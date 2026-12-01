@@ -5,6 +5,7 @@ import { loadConfig } from './config.js';
 import { analyzeHtml } from './html-analysis.js';
 import { analyzeJsx } from './jsx-analysis.js';
 import { analyzeBehavior } from './behavior-analysis.js';
+import { ENGINE_VERSION } from './version.js';
 
 const extOK = new Set(['.html', '.htm', '.css', '.jsx', '.tsx', '.js', '.ts']);
 const skip = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.next']);
@@ -198,7 +199,7 @@ export function audit(root) {
 
   return {
     schema_version: '0.6',
-    engine_version: '1.3.0',
+    engine_version: ENGINE_VERSION,
     root: abs,
     scanned_files: files.length,
     limitations: [

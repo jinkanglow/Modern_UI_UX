@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {audit} from './audit.js';
 import {selectRuleContracts} from './rule-contracts.js';
+import {ENGINE_VERSION} from './version.js';
 
 // A decision report is deliberately conservative: missing intent/evidence is
 // not converted into a pass. This is the bridge between source linting and
@@ -99,7 +100,7 @@ export function qualityAudit(target = '.', {task = null, brief = null} = {}) {
     findings.some(f => f.status === 'NEEDS_INPUT') ? 'NEEDS_INPUT' :
     findings.some(f => f.status === 'NOT_VERIFIED') ? 'NOT_VERIFIED' : 'READY_FOR_VERIFICATION';
   return {
-    schema_version: '1.0', engine_version: '1.0.0', status, root,
+    schema_version: '1.0', engine_version: ENGINE_VERSION, status, root,
     intent_files: intent, contract_files: contracts,
     selected_rules: selected?.selected_rules ?? [],
     brief: briefReport,

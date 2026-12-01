@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {existsSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {ENGINE_VERSION} from './version.js';
 const packages=['typescript','playwright','vite','react','react-dom','vue'];
 export function doctor({target='.',resolvePackage=null,fileExists=existsSync,browserExecutable=null}={}){
  const projectRequire=createRequire(pathToFileURL(join(resolve(target),'package.json')));
@@ -22,5 +23,5 @@ export function doctor({target='.',resolvePackage=null,fileExists=existsSync,bro
  }
  checks.push({id:'browser:chromium',status:browser,...(browser==='MISSING'?{remediation:'npx playwright install chromium'}:{})});
  const ready=checks.every(c=>c.status==='READY');
- return {schema_version:'1.0',engine_version:'2.9.0',status:ready?'READY':'BLOCKED',checks,limitations:['Readiness only: no browser launched, no React/Vue test executed, and no execution provenance established.','Package resolution and executable presence do not guarantee successful launch or network connectivity.']};
+ return {schema_version:'1.0',engine_version:ENGINE_VERSION,status:ready?'READY':'BLOCKED',checks,limitations:['Readiness only: no browser launched, no React/Vue test executed, and no execution provenance established.','Package resolution and executable presence do not guarantee successful launch or network connectivity.']};
 }
