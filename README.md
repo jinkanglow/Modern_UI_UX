@@ -283,7 +283,7 @@ npm run test:evolution
 
 ## License
 
-Original project code is licensed under MIT. Third-party dependencies retain
+Original project code is licensed under Apache-2.0. Third-party dependencies retain
 their respective licenses; see [LICENSE](LICENSE) and
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 

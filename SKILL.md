@@ -1,7 +1,7 @@
 ---
 name: uiux-decision-engine
 description: Evidence-first UI/UX code review, interaction verification, and regression triage for web applications.
-license: MIT
+license: Apache-2.0
 ---
 
 # UI/UX Decision Engine
