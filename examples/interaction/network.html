@@ -1,15 +1,127 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Network interaction fixture</title>
-<label for="name">Name</label><input id="name">
-<button id="save">Save</button><output id="status" role="status">Ready</output>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network interaction fixture</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fs-sm:   0.875rem;
+    --fs-base: 1rem;
+    --fs-lg:   1.125rem;
+    --lh-normal:  1.5;
+    --lh-relaxed: 1.625;
+    --c-bg:      #0f1117;
+    --c-surface: #1a1d27;
+    --c-border:  #2e3347;
+    --c-text:    #e2e5f0;
+    --c-muted:   #8892a4;
+    --c-accent:  #6c8ef5;
+    --c-green:   #4ade80;
+    --c-red:     #f87171;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: var(--fs-base);
+    line-height: var(--lh-relaxed);
+    color: var(--c-text);
+    background: var(--c-bg);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+  }
+  .card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    padding: 2rem;
+    width: 100%; max-width: 420px;
+  }
+  h1 {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.375;
+    color: var(--c-text);
+    margin-bottom: 1.5rem;
+  }
+  .field { display: flex; flex-direction: column; gap: 0.375rem; margin-bottom: 1.25rem; }
+  label { font-size: var(--fs-sm); font-weight: 500; color: var(--c-muted); }
+  input[type="text"] {
+    font-family: inherit;
+    font-size: var(--fs-base);
+    color: var(--c-text);
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 6px;
+    padding: 0.625rem 0.875rem;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--c-accent); }
+  button {
+    font-family: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: #fff;
+    background: var(--c-accent);
+    border: none;
+    border-radius: 6px;
+    padding: 0.625rem 1.25rem;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.15s;
+  }
+  button:hover:not(:disabled) { opacity: 0.85; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  #status {
+    font-size: var(--fs-sm);
+    line-height: var(--lh-normal);
+    color: var(--c-muted);
+    margin-top: 1rem;
+    min-height: 1.5em;
+  }
+  #status.ok  { color: var(--c-green); }
+  #status.err { color: var(--c-red); }
+  :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Network interaction fixture</h1>
+  <div class="field">
+    <label for="name">Name</label>
+    <input id="name" type="text" autocomplete="name" placeholder="Enter a name">
+  </div>
+  <button id="save">Save</button>
+  <output id="status" role="status">Ready</output>
+</div>
 <script>
-const save=document.querySelector('#save'),status=document.querySelector('#status');
-save.addEventListener('click',async()=>{
- if(save.disabled)return;
- save.disabled=true;status.textContent='Saving';
- try{const response=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.querySelector('#name').value})});
- if(!response.ok)throw new Error('HTTP '+response.status);
- status.textContent='Saved';}
- catch{status.textContent='Could not save. Retry available';}
- finally{save.disabled=false;}
+const save   = document.querySelector('#save');
+const status = document.querySelector('#status');
+save.addEventListener('click', async () => {
+  if (save.disabled) return;
+  save.disabled = true;
+  status.textContent = 'Saving…';
+  status.className = '';
+  try {
+    const response = await fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: document.querySelector('#name').value }),
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    status.textContent = 'Saved';
+    status.className = 'ok';
+  } catch {
+    status.textContent = 'Could not save. Retry available';
+    status.className = 'err';
+  } finally {
+    save.disabled = false;
+  }
 });
-</script></html>
+</script>
+</body>
+</html>
